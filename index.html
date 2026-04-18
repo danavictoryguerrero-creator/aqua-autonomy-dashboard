@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaAutonomy Dashboard Pro</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-2: #0d1830;
+      --panel: rgba(13, 24, 48, 0.82);
+      --panel-2: rgba(18, 31, 58, 0.95);
+      --text: #eef4ff;
+      --muted: #9fb0d4;
+      --line: rgba(255,255,255,0.08);
+      --cyan: #66d9ff;
+      --blue: #5aa8ff;
+      --green: #7cf3ba;
+      --yellow: #ffd166;
+      --red: #ff8d8d;
+      --purple: #b593ff;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(102,217,255,0.14), transparent 28%),
+        radial-gradient(circle at top right, rgba(124,243,186,0.10), transparent 25%),
+        linear-gradient(180deg, var(--bg) 0%, #091423 34%, #0b1327 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 18px 42px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(14,26,50,.96), rgba(9,19,39,.92));
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 18px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: auto -120px -120px auto;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(102,217,255,.24), transparent 62%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(102,217,255,.08);
+      border: 1px solid rgba(102,217,255,.18);
+      color: var(--cyan);
+      border-radius: 999px;
+      font-size: .9rem;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 1.03rem;
+      margin: 14px 0 20px;
+    }
+
+    .hero-tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--line);
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: #d9e6ff;
+      font-size: .92rem;
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 12px;
+    }
+
+    .glass-stat {
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .glass-stat .k {
+      color: var(--muted);
+      font-size: .88rem;
+      margin-bottom: 6px;
+    }
+
+    .glass-stat .v {
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 18px 20px 0;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -.02em;
+    }
+
+    .panel-head p {
+      color: var(--muted);
+      margin: 8px 0 0;
+      font-size: .95rem;
+      line-height: 1.6;
+    }
+
+    .panel-body {
+      padding: 18px 20px 20px;
+    }
+
+    .section-label {
+      margin: 14px 0 10px;
+      font-size: .82rem;
+      color: var(--cyan);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.09);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: .18s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(102,217,255,.42);
+      box-shadow: 0 0 0 4px rgba(102,217,255,.12);
+      transform: translateY(-1px);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: .96rem;
+      transition: .18s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .primary {
+      background: linear-gradient(135deg, var(--cyan), #4ab7ff);
+      color: #081423;
+    }
+
+    .secondary {
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .right-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi {
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border: 1px solid var(--line);
+    }
+
+    .kpi .label {
+      color: var(--muted);
+      font-size: .88rem;
+      margin-bottom: 10px;
+    }
+
+    .kpi .value {
+      font-size: 1.42rem;
+      font-weight: 800;
+      line-height: 1.08;
+      margin-bottom: 6px;
+    }
+
+    .kpi .mini {
+      color: var(--muted);
+      font-size: .84rem;
+      line-height: 1.45;
+    }
+
+    .cyan { color: var(--cyan); }
+    .green { color: var(--green); }
+    .yellow { color: var(--yellow); }
+    .red { color: var(--red); }
+    .purple { color: var(--purple); }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 18px;
+    }
+
+    .chart-card {
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border: 1px solid var(--line);
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+
+    .chart-head h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .chart-head span {
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.5;
+      max-width: 320px;
+      text-align: right;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+    }
+
+    .wide .chart-wrap { height: 360px; }
+
+    .insights {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .callout {
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(11,26,47,.96), rgba(9,22,42,.9));
+      border: 1px solid var(--line);
+      line-height: 1.7;
+      color: #dfebff;
+    }
+
+    .callout strong { color: var(--cyan); }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: 6px;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 1160px) {
+      .layout, .hero-grid, .chart-grid, .insights { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .form-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .shell { padding: 14px; }
+      .hero { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">AquaAutonomy • Dashboard técnico interactivo</div>
+          <h1>Captura de agua atmosférica</h1>
+          <p>
+            Esta calculadora estima psicrometría, punto de rocío, agua condensable, cobertura de demanda
+            y comparación estacional. 
+          </p>
+          <div class="hero-tags">
+            <div class="tag">Gráficas</div>
+            <div class="tag">Caso base Monterrey</div>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="glass-stat">
+            <div class="k">Demanda crítica del sistema</div>
+            <div class="v">2,900 L/h</div>
+          </div>
+          <div class="glass-stat">
+            <div class="k">Flujo nominal del equipo</div>
+            <div class="v">190,000 cfm</div>
+          </div>
+          <div class="glass-stat">
+            <div class="k">Narrativa recomendada</div>
+            <div class="v">Reducir demanda + recuperar agua + AWG parcial</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>Entradas del modelo</h2>
+          <p>Modifica el escenario y el dashboard actualizará cálculos, gráficas e interpretación.</p>
+        </div>
+        <div class="panel-body">
+          <div class="section-label">Condiciones ambiente</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="temp">Temperatura del aire (°C)</label>
+              <input id="temp" type="number" value="36" step="0.1">
+            </div>
+            <div class="field">
+              <label for="rh">Humedad relativa (%)</label>
+              <input id="rh" type="number" value="40" step="0.1">
+            </div>
+            <div class="field">
+              <label for="pressure">Presión (kPa)</label>
+              <input id="pressure" type="number" value="95" step="0.1">
+            </div>
+            <div class="field">
+              <label for="condTemp">Temperatura de condensación (°C)</label>
+              <input id="condTemp" type="number" value="15" step="0.1">
+            </div>
+          </div>
+
+          <div class="section-label">Sistema</div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="airflow">Flujo de aire</label>
+              <input id="airflow" type="number" value="190000" step="1">
+            </div>
+            <div class="field">
+              <label for="airflowUnit">Unidad</label>
+              <select id="airflowUnit">
+                <option value="cfm" selected>cfm</option>
+                <option value="m3h">m³/h</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="waterDemand">Demanda de agua (L/h)</label>
+              <input id="waterDemand" type="number" value="2900" step="1">
+            </div>
+          </div>
+
+          <div class="section-label">Presets rápidos</div>
+          <div class="btn-row">
+            <button class="primary" onclick="updateDashboard()">Calcular</button>
+            <button class="secondary" onclick="setScenario(36,40,95,15,190000,2900)">Caso base</button>
+            <button class="secondary" onclick="setScenario(28,55,95,15,190000,2900)">Primavera</button>
+            <button class="secondary" onclick="setScenario(24,65,95,15,190000,2900)">Otoño</button>
+            <button class="secondary" onclick="setScenario(18,60,95,15,190000,2900)">Invierno</button>
+          </div>
+
+          <div class="footer-note">
+            Usa de caso base y luego baja la temperatura de condensación o cambia la humedad relativa para mostrar cómo cambia el potencial real de captura.
+          </div>
+        </div>
+      </aside>
+
+      <div class="right-stack">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>KPIs principales</h2>
+            <p>Resultados para justificar viabilidad técnica y límites operativos.</p>
+          </div>
+          <div class="panel-body">
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="label">Humedad específica de entrada</div>
+                <div class="value cyan" id="wIn">-</div>
+                <div class="mini">kg vapor / kg aire seco</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Punto de rocío</div>
+                <div class="value blue" id="dewPoint">-</div>
+                <div class="mini">Si supera Tcond, sí hay condensación</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Agua condensable</div>
+                <div class="value green" id="waterCondensed">-</div>
+                <div class="mini">Estimación ideal en L/h</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Cobertura de demanda</div>
+                <div class="value yellow" id="coverage">-</div>
+                <div class="mini">Porcentaje de 2,900 L/h</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Visualización</h2>
+            <p>Comparación entre el estado del aire, potencial de condensación y panorama estacional.</p>
+          </div>
+          <div class="panel-body">
+            <div class="chart-grid">
+              <div class="chart-card wide">
+                <div class="chart-head">
+                  <h3>Perfil psicrométrico simplificado</h3>
+                  <span>Muestra la humedad específica actual frente a la humedad a saturación en la temperatura de condensación.</span>
+                </div>
+                <div class="chart-wrap"><canvas id="profileChart"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head">
+                  <h3>Cobertura de demanda</h3>
+                  <span>Lectura rápida para argumentar si AWG podría cubrir sola o solo parcialmente el consumo.</span>
+                </div>
+                <div class="chart-wrap"><canvas id="coverageChart"></canvas></div>
+              </div>
+            </div>
+
+            <div style="height:18px"></div>
+
+            <div class="chart-grid">
+              <div class="chart-card">
+                <div class="chart-head">
+                  <h3>Comparación estacional</h3>
+                  <span>Potencial estimado de agua condensable con Tcond fija usando los promedios del reto.</span>
+                </div>
+                <div class="chart-wrap"><canvas id="seasonChart"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head">
+                  <h3>Sensibilidad a temperatura de condensación</h3>
+                  <span>Ayuda a mostrar que el rendimiento cambia fuertemente según qué tan frío pueda operar el sistema.</span>
+                </div>
+                <div class="chart-wrap"><canvas id="sensitivityChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="insights">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Interpretación automática</h2>
+            </div>
+            <div class="panel-body">
+              <div class="callout" id="interpretationBox">Aquí aparecerá la lectura técnica del escenario.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Conclusión recomendada</h2>
+            </div>
+            <div class="panel-body">
+              <div class="callout">
+                <strong>Recomendación de pitch:</strong><br>
+                En lugar de prometer que el sistema producirá toda el agua requerida solo desde la atmósfera, lo más sólido es proponer una <strong>arquitectura híbrida</strong>: reducción de demanda térmica, captación pluvial, recuperación de condensados y AWG como apoyo parcial. Eso mejora la autosuficiencia hídrica sin vender una solución energéticamente exagerada.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let profileChart, coverageChart, seasonChart, sensitivityChart;
+
+    const seasonData = [
+      { name: 'Invierno', T: 18, RH: 60 },
+      { name: 'Primavera', T: 28, RH: 55 },
+      { name: 'Verano', T: 36, RH: 45 },
+      { name: 'Otoño', T: 24, RH: 65 }
+    ];
+
+    function psat(T) {
+      return 0.61078 * Math.exp((17.27 * T) / (T + 237.3));
+    }
+
+    function humidityRatio(T, RH, P) {
+      const rh = RH / 100;
+      const Pv = rh * psat(T);
+      return 0.622 * Pv / (P - Pv);
+    }
+
+    function dewPoint(T, RH) {
+      const a = 17.27;
+      const b = 237.3;
+      const alpha = ((a * T) / (b + T)) + Math.log(RH / 100);
+      return (b * alpha) / (a - alpha);
+    }
+
+    function fmt(n, d=2) {
+      if (!isFinite(n)) return '-';
+      return n.toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    function getInputs() {
+      return {
+        T: parseFloat(document.getElementById('temp').value),
+        RH: parseFloat(document.getElementById('rh').value),
+        P: parseFloat(document.getElementById('pressure').value),
+        Tcond: parseFloat(document.getElementById('condTemp').value),
+        airflow: parseFloat(document.getElementById('airflow').value),
+        airflowUnit: document.getElementById('airflowUnit').value,
+        waterDemand: parseFloat(document.getElementById('waterDemand').value),
+      };
+    }
+
+    function setScenario(T, RH, P, Tcond, airflow, waterDemand) {
+      document.getElementById('temp').value = T;
+      document.getElementById('rh').value = RH;
+      document.getElementById('pressure').value = P;
+      document.getElementById('condTemp').value = Tcond;
+      document.getElementById('airflow').value = airflow;
+      document.getElementById('waterDemand').value = waterDemand;
+      updateDashboard();
+    }
+
+    function calcScenario(T, RH, P, Tcond, airflowM3h, waterDemand) {
+      const wIn = humidityRatio(T, RH, P);
+      const wSatCond = humidityRatio(Tcond, 100, P);
+      const deltaW = Math.max(0, wIn - wSatCond);
+      const moistAirMassFlow = airflowM3h * 1.2;
+      const waterCondensed = deltaW * moistAirMassFlow;
+      const dp = dewPoint(T, RH);
+      const coverage = (waterCondensed / waterDemand) * 100;
+      return { wIn, wSatCond, deltaW, moistAirMassFlow, waterCondensed, dp, coverage };
+    }
+
+    function chartDefaults() {
+      Chart.defaults.color = '#dfe8ff';
+      Chart.defaults.font.family = 'Inter, Segoe UI, Arial, sans-serif';
+      Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+      Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    }
+
+    function makeOrUpdateCharts(main, inputs) {
+      const profileCtx = document.getElementById('profileChart');
+      const coverageCtx = document.getElementById('coverageChart');
+      const seasonCtx = document.getElementById('seasonChart');
+      const sensCtx = document.getElementById('sensitivityChart');
+
+      const seasonalPotentials = seasonData.map(s => {
+        const r = calcScenario(s.T, s.RH, inputs.P, inputs.Tcond, inputs.airflowM3h, inputs.waterDemand);
+        return Math.max(0, r.waterCondensed);
+      });
+
+      const sensitivityTemps = [5, 8, 10, 12, 15, 18, 20, 22, 25];
+      const sensitivityVals = sensitivityTemps.map(t => calcScenario(inputs.T, inputs.RH, inputs.P, t, inputs.airflowM3h, inputs.waterDemand).waterCondensed);
+
+      if (profileChart) profileChart.destroy();
+      if (coverageChart) coverageChart.destroy();
+      if (seasonChart) seasonChart.destroy();
+      if (sensitivityChart) sensitivityChart.destroy();
+
+      profileChart = new Chart(profileCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Humedad entrada', `Saturación a ${fmt(inputs.Tcond,0)}°C`, 'Δ humedad útil'],
+          datasets: [{
+            data: [main.wIn, main.wSatCond, main.deltaW],
+            backgroundColor: ['rgba(102,217,255,.78)', 'rgba(181,147,255,.72)', 'rgba(124,243,186,.8)'],
+            borderRadius: 12,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              title: { display: true, text: 'kg/kg aire seco' },
+              beginAtZero: true
+            }
+          }
+        }
+      });
+
+      coverageChart = new Chart(coverageCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Cubierto', 'Faltante'],
+          datasets: [{
+            data: [Math.min(main.coverage, 100), Math.max(0, 100 - Math.min(main.coverage, 100))],
+            backgroundColor: ['rgba(124,243,186,.85)', 'rgba(255,255,255,.08)'],
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          cutout: '72%',
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmt(ctx.raw,1)} %` } }
+          }
+        },
+        plugins: [{
+          id: 'centerText',
+          afterDraw(chart) {
+            const { ctx, chartArea: { left, right, top, bottom } } = chart;
+            ctx.save();
+            ctx.fillStyle = '#eef4ff';
+            ctx.textAlign = 'center';
+            ctx.font = '700 26px Inter';
+            ctx.fillText(`${fmt(main.coverage,1)}%`, (left+right)/2, (top+bottom)/2 + 8);
+            ctx.font = '12px Inter';
+            ctx.fillStyle = '#9fb0d4';
+            ctx.fillText('cobertura', (left+right)/2, (top+bottom)/2 + 28);
+            ctx.restore();
+          }
+        }]
+      });
+
+      seasonChart = new Chart(seasonCtx, {
+        type: 'line',
+        data: {
+          labels: seasonData.map(s => s.name),
+          datasets: [{
+            label: 'Agua condensable estimada (L/h)',
+            data: seasonalPotentials,
+            borderColor: 'rgba(102,217,255,1)',
+            backgroundColor: 'rgba(102,217,255,.16)',
+            fill: true,
+            tension: .35,
+            pointRadius: 4,
+            pointBackgroundColor: '#66d9ff'
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'L/h' } }
+          }
+        }
+      });
+
+      sensitivityChart = new Chart(sensCtx, {
+        type: 'bar',
+        data: {
+          labels: sensitivityTemps.map(t => `${t}°C`),
+          datasets: [{
+            label: 'Agua condensable estimada (L/h)',
+            data: sensitivityVals,
+            backgroundColor: sensitivityTemps.map(t => t <= inputs.Tcond ? 'rgba(124,243,186,.78)' : 'rgba(90,168,255,.72)'),
+            borderRadius: 10,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'L/h' } }
+          }
+        }
+      });
+    }
+
+    function updateDashboard() {
+      const inputs = getInputs();
+      if (Object.values(inputs).some(v => typeof v === 'number' && !isFinite(v))) {
+        alert('Completa todos los campos con valores numéricos válidos.');
+        return;
+      }
+      if (inputs.RH <= 0 || inputs.RH > 100) {
+        alert('La humedad relativa debe estar entre 0 y 100%.');
+        return;
+      }
+
+      inputs.airflowM3h = inputs.airflowUnit === 'cfm' ? inputs.airflow * 1.699 : inputs.airflow;
+      const res = calcScenario(inputs.T, inputs.RH, inputs.P, inputs.Tcond, inputs.airflowM3h, inputs.waterDemand);
+
+      document.getElementById('wIn').textContent = `${fmt(res.wIn,5)} kg/kg`;
+      document.getElementById('dewPoint').textContent = `${fmt(res.dp,2)} °C`;
+      document.getElementById('waterCondensed').textContent = `${fmt(res.waterCondensed,2)} L/h`;
+      document.getElementById('coverage').textContent = `${fmt(res.coverage,1)} %`;
+
+      let interp = '';
+      if (res.dp > inputs.Tcond) {
+        interp += `<strong>Hay potencial real de condensación.</strong> El punto de rocío del aire es ${fmt(res.dp,2)} °C y está por arriba de la temperatura de condensación de ${fmt(inputs.Tcond,2)} °C. `;
+      } else {
+        interp += `<strong>El escenario es desfavorable para condensar.</strong> El punto de rocío (${fmt(res.dp,2)} °C) no supera la temperatura de condensación (${fmt(inputs.Tcond,2)} °C), así que el agua recuperable sería muy baja. `;
+      }
+
+      if (res.coverage >= 100) {
+        interp += `Teóricamente se cubriría toda la demanda de ${fmt(inputs.waterDemand,0)} L/h, aunque en operación real habría pérdidas, restricciones térmicas y costo energético.`;
+      } else if (res.coverage >= 35) {
+        interp += `La recuperación podría cubrir una fracción relevante de la demanda. Esto es útil para defender una solución híbrida con impacto tangible en autosuficiencia hídrica.`;
+      } else {
+        interp += `La cobertura es limitada frente a los ${fmt(inputs.waterDemand,0)} L/h del sistema, así que lo más técnico y creíble es proponer <strong>reducción de demanda + captación pluvial/condensados + AWG parcial</strong>.`;
+      }
+
+      interp += `<br><br>Con un flujo de aire de <strong>${fmt(inputs.airflowM3h,0)} m³/h</strong>, el modelo estima un flujo de aire húmedo de aproximadamente <strong>${fmt(res.moistAirMassFlow,0)} kg/h</strong>. La diferencia útil de humedad específica es <strong>${fmt(res.deltaW,5)} kg/kg</strong>.`;
+
+      document.getElementById('interpretationBox').innerHTML = interp;
+      chartDefaults();
+      makeOrUpdateCharts(res, inputs);
+    }
+
+    window.addEventListener('load', updateDashboard);
+  </script>
+</body>
+</html>
